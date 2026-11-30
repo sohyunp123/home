@@ -46,6 +46,7 @@ function toggleBookmark(id) {
     list.push(id);
   }
   localStorage.setItem(BOOKMARK_KEY, JSON.stringify(list));
+  changeCount(id, list.includes(id) ? 1 : -1);
   return list.includes(id);
 }
 
@@ -99,18 +100,3 @@ function poseCard(pose) {
       </a>
       <button type="button" class="bm-mini ${saved ? "on" : ""}" data-id="${pose.id}">
         ${saved ? "♥ 북마크 해제" : "♡ 북마크하기"}
-      </button>
-    </article>`;
-}
-
-// 카드 안의 작은 북마크 버튼 동작 연결
-function connectMiniBookmarks(onChange) {
-  document.querySelectorAll(".bm-mini").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const saved = toggleBookmark(btn.dataset.id);
-      btn.classList.toggle("on", saved);
-      btn.textContent = saved ? "♥ 북마크 해제" : "♡ 북마크하기";
-      if (onChange) onChange();
-    });
-  });
-}
