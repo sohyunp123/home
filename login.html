@@ -51,6 +51,12 @@
           <h2 id="welcome"></h2>
           <p>로그인된 상태예요.</p>
           <button type="button" class="btn white" id="logoutBtn">로그아웃</button>
+          <p style="margin-top: 24px">
+            <button type="button" id="deleteBtn"
+              style="background:none;border:none;color:#999;text-decoration:underline;cursor:pointer;font-size:14px">
+              회원 탈퇴
+            </button>
+          </p>
         </div>
       </div>
 
@@ -125,6 +131,21 @@
         // 다음 사람이 내 북마크를 못 보게 이 브라우저의 북마크 지우기 (계정에는 남아 있음)
         localStorage.removeItem(BOOKMARK_KEY);
         msg.textContent = "로그아웃했어요.";
+        show(null);
+      });
+
+      document.getElementById("deleteBtn").addEventListener("click", async () => {
+        const ok = confirm("정말 탈퇴할까요?\n저장한 북마크도 모두 지워지고 되돌릴 수 없어요.");
+        if (!ok) return;
+        const { error } = await sb.rpc("delete_my_account");
+        if (error) {
+          msg.textContent = "탈퇴 실패: " + error.message;
+          return;
+        }
+        // 계정이 지워졌으니 이 브라우저의 로그인 정보와 북마크도 정리
+        await sb.auth.signOut({ scope: "local" });
+        localStorage.removeItem(BOOKMARK_KEY);
+        msg.textContent = "탈퇴가 완료됐어요. 그동안 찰칵!을 이용해 주셔서 고마워요.";
         show(null);
       });
 
