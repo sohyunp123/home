@@ -135,16 +135,23 @@ async function changeCount(id, delta) {
 }
 
 // 인기 포즈 불러오기 (많이 저장된 순)
+// 필터/정렬은 불러온 뒤 자바스크립트로 처리해서 주소를 단순하게 유지
 async function getTopPoses(limit) {
   try {
-    const res = await fetch(
-      SUPABASE_URL +
-        "/rest/v1/pose_stats?select=pose_id,count&count=gt.0&order=count.desc&limit=" +
-        limit,
-      { headers: SB_HEADERS },
-    );
-    return await res.json();
+    const res = await fetch(SUPABASE_URL + "/rest/v1/pose_stats?select=*", {
+      headers: SB_HEADERS,
+    });
+    const rows = await res.json();
+    if (!Array.isArray(rows)) {
+      console.error("인기 순위 불러오기 실패:", rows);
+      return [];
+    }
+    return rows
+      .filter((r) => r.count > 0)
+      .sort((a, b) => b.count - a.count)
+      .slice(0, limit);
   } catch (e) {
+    console.error("인기 순위 불러오기 에러:", e);
     return [];
   }
 }
