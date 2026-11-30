@@ -73,6 +73,12 @@
         }
       }
 
+      // 북마크하다가 로그인하러 왔으면, 로그인 후 원래 페이지로 돌아가기
+      function goBack() {
+        const back = getParam("back");
+        if (back && back.startsWith(location.origin)) location.href = back;
+      }
+
       function getInput() {
         return {
           email: document.getElementById("email").value.trim(),
@@ -93,6 +99,7 @@
           show(data.user);
           await syncBookmarks(true);
           msg.textContent = "가입 완료! 로그인됐어요.";
+          goBack();
         } else {
           msg.textContent = "가입 완료! 이메일 인증 후 로그인하세요.";
         }
@@ -109,6 +116,7 @@
           // 이 브라우저 북마크 + 계정 북마크 합치기
           await syncBookmarks(true);
           msg.textContent = "로그인 완료! 저장한 포즈는 ♥ SAVED에서 볼 수 있어요.";
+          goBack();
         }
       });
 
