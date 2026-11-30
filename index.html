@@ -3,30 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>찰칵 - 인생네컷 포즈 추천</title>
-    <link rel="stylesheet" href="style.css" />
+    <title>찰칵! - 인생네컷 포즈 추천</title>
+    <link rel="stylesheet" href="camera.css" />
   </head>
   <body>
-    <nav id="nav">
-      <a href="index.html">HOME</a>
-      <a href="select.html">POSE</a>
-      <a href="guide.html">GUIDE</a>
-      <a href="bookmark.html">♥ SAVED</a>
-    </nav>
+    <div class="flash" id="flash"></div>
 
-    <main class="container">
-      <section class="hero">
-        <div class="camera">📸</div>
-        <h1>찰칵!</h1>
-        <p class="sub">누구랑, 어떤 분위기로 찍을지 골라주세요</p>
-      </section>
+    <div class="card">
+      <img src="card_ui.png" alt="Zenit 카메라" />
+      <button class="label" id="shutter">찰칵!</button>
+    </div>
 
-      <a class="btn" href="select.html">포즈 추천받기 →</a>
-      <button class="btn outline" id="random-btn">🎲 랜덤 포즈 뽑기</button>
-    </main>
-
-    <footer class="footer">
-      <p>© 2026 찰칵! · 2600075 박소현 · 기초웹프로그래밍</p>
-    </footer>
+    <script src="camera.js"></script>
   </body>
 </html>

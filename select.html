@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>찰칵! - 조건 선택</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <nav>
+        <a href="main.html" class="logo">찰칵<span>!</span></a>
+        <a href="main.html">HOME</a>
+        <a href="select.html" class="active">POSE</a>
+        <a href="guide.html">GUIDE</a>
+        <a href="booth.html">BOOTH</a>
+        <a href="bookmark.html">♥ SAVED</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- method="get": 고른 값이 주소 뒤에 붙어서 result.html로 넘어감 -->
+      <form action="result.html" method="get">
+        <section class="question">
+          <h2>1. 누구랑 찍으세요?</h2>
+          <div class="chips">
+            <label class="chip"
+              ><input type="radio" name="who" value="혼자" required />
+              혼자</label
+            >
+            <label class="chip"
+              ><input type="radio" name="who" value="커플" /> 커플</label
+            >
+            <label class="chip"
+              ><input type="radio" name="who" value="우정" /> 우정</label
+            >
+            <label class="chip"
+              ><input type="radio" name="who" value="가족" /> 가족</label
+            >
+          </div>
+        </section>
+
+        <section class="question">
+          <h2>2. 어떤 분위기로 찍으실건가요?</h2>
+          <div class="chips">
+            <label class="chip"
+              ><input type="radio" name="mood" value="청순" required />
+              청순</label
+            >
+            <label class="chip"
+              ><input type="radio" name="mood" value="힙" /> 힙</label
+            >
+            <label class="chip"
+              ><input type="radio" name="mood" value="발랄" /> 발랄</label
+            >
+            <label class="chip"
+              ><input type="radio" name="mood" value="차분" /> 차분</label
+            >
+            <label class="chip"
+              ><input type="radio" name="mood" value="빈티지" /> 빈티지</label
+            >
+            <label class="chip"
+              ><input type="radio" name="mood" value="러블리" /> 러블리</label
+            >
+          </div>
+        </section>
+
+        <div class="form-bottom">
+          <button type="submit" class="text-link">포즈 보기 →</button>
+        </div>
+      </form>
+    </main>
+
+    <footer>© 2026 찰칵! · 2600075 박소현 · 기초웹프로그래밍 프로젝트</footer>
+  </body>
+</html>

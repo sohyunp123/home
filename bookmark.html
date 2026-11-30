@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>찰칵! - 북마크</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <nav>
+        <a href="main.html" class="logo">찰칵<span>!</span></a>
+        <a href="main.html">HOME</a>
+        <a href="select.html">POSE</a>
+        <a href="guide.html">GUIDE</a>
+        <a href="booth.html">BOOTH</a>
+        <a href="bookmark.html" class="active">♥ SAVED</a>
+      </nav>
+    </header>
+
+    <main id="app"></main>
+
+    <footer>© 2026 찰칵! · 2600075 박소현 · 기초웹프로그래밍 프로젝트</footer>
+
+    <script src="data.js"></script>
+    <script src="common.js"></script>
+    <script>
+      const app = document.getElementById("app");
+
+      function draw() {
+        // 저장된 id로 포즈 찾기 (지워진 포즈는 빼기)
+        const list = getBookmarks()
+          .map(findPose)
+          .filter((p) => p);
+
+        if (list.length === 0) {
+          app.innerHTML = `
+            <h1 class="page-title">📌 북마크_ 0개</h1>
+            <div class="notice">
+              <div class="big">🎞️</div>
+              <h2>아직 저장한 포즈가 없어요</h2>
+              <p>마음에 드는 포즈에서 ♡ 북마크 하기를 눌러보세요.</p>
+              <a href="select.html" class="btn">포즈 고르러 가기</a>
+            </div>`;
+          return;
+        }
+
+        app.innerHTML = `
+          <h1 class="page-title">📌 북마크_ ${list.length}개</h1>
+          <section class="card-grid">${list.map(poseCard).join("")}</section>
+          <div class="bottom-actions">
+            <a href="booth.html?ids=${list
+              .slice(0, 4)
+              .map((p) => p.id)
+              .join(",")}" class="btn">
+              ⏱ 저장한 포즈로 부스 모드
+            </a>
+          </div>`;
+
+        // 해제하면 목록을 다시 그림
+        connectMiniBookmarks(draw);
+      }
+
+      draw();
+    </script>
+  </body>
+</html>

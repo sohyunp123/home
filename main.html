@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>찰칵 - 인생네컷 포즈 추천</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <nav id="nav">
+        <a href="main.html" class="logo">찰칵<span>!</span></a>
+        <a href="main.html" class="active">HOME</a>
+        <a href="select.html">POSE</a>
+        <a href="guide.html">GUIDE</a>
+        <a href="booth.html">BOOTH</a>
+        <a href="bookmark.html">♥ SAVED</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div style="font-size: 48px">📸</div>
+        <h1>찰칵!</h1>
+        <p class="sub">누구랑, 어떤 분위기로 찍을지 골라주세요</p>
+
+        <div class="hero-buttons">
+          <a class="btn" href="select.html">포즈 추천받기 →</a>
+          <button type="button" class="btn white" id="random-btn">
+            🎲 랜덤 포즈 뽑기
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>© 2026 찰칵! · 2600075 박소현 · 기초웹프로그래밍</p>
+    </footer>
+
+    <script src="data.js"></script>
+    <script src="common.js"></script>
+    <script>
+      // 랜덤 포즈 뽑아서 상세 페이지로 이동 (바로 전에 나온 포즈는 제외)
+      document.getElementById("random-btn").addEventListener("click", () => {
+        const pose = randomPose();
+        location.href = "detail.html?id=" + pose.id;
+      });
+    </script>
+  </body>
+</html>

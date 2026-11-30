@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>찰칵! - 부스 촬영 모드</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="flash" id="flash"></div>
+
+    <header class="site-header">
+      <nav>
+        <a href="main.html" class="logo">찰칵<span>!</span></a>
+        <a href="main.html">HOME</a>
+        <a href="select.html">POSE</a>
+        <a href="guide.html">GUIDE</a>
+        <a href="booth.html" class="active">BOOTH</a>
+        <a href="bookmark.html">♥ SAVED</a>
+      </nav>
+    </header>
+
+    <main>
+      <h1 class="page-title">⏱ 부스 촬영 모드</h1>
+      <p class="sub" style="margin: -20px 0 24px" id="info"></p>
+
+      <div class="booth">
+        <section class="booth-stage">
+          <span class="mark hand cut-no" id="cutNo"></span>
+          <div id="poseBox"></div>
+          <h2 id="poseTitle"></h2>
+          <p class="hint" id="poseHint"></p>
+          <div class="count" id="count"></div>
+
+          <div class="booth-controls">
+            <select id="seconds" aria-label="컷마다 시간">
+              <option value="5">5초</option>
+              <option value="8" selected>8초</option>
+              <option value="10">10초</option>
+            </select>
+            <button type="button" class="btn" id="startBtn">▶ 시작</button>
+            <button type="button" class="btn white" id="resetBtn">
+              ↺ 처음부터
+            </button>
+          </div>
+        </section>
+
+        <aside>
+          <div class="fourcut" id="strip"></div>
+          <p style="margin-top: 14px; text-align: center">
+            <button type="button" class="text-link" id="shuffleBtn">
+              🔁 랜덤 세트로 바꾸기
+            </button>
+          </p>
+        </aside>
+      </div>
+    </main>
+
+    <footer>© 2026 찰칵! · 2600075 박소현 · 기초웹프로그래밍 프로젝트</footer>
+
+    <script src="data.js"></script>
+    <script src="common.js"></script>
+    <script>
+      // ---------- 1. 찍을 포즈 정하기 ----------
+      // booth.html?ids=p01,p02,p03,p04 처럼 넘어오면 그 포즈로, 없으면 랜덤 4개
+      let cuts = [];
+      const idsParam = getParam("ids");
+      if (idsParam) {
+        cuts = idsParam
+          .split(",")
+          .map(findPose)
+          .filter((p) => p)
+          .slice(0, 4);
+      }
+      if (cuts.length === 0) {
+        if (idsParam) alert("포즈를 찾을 수 없어서 랜덤 세트로 시작할게요.");
+        cuts = shuffle(POSES).slice(0, 4);
+      }
+
+      let index = 0; // 지금 몇 번째 컷인지
+      let remaining = 0; // 남은 초
+      let timer = null; // setInterval 번호
+      let finished = false;
+      let waiting = false; // 컷 사이 쉬는 중인지
+
+      const countEl = document.getElementById("count");
+      const startBtn = document.getElementById("startBtn");
+      const secondsEl = document.getElementById("seconds");
+
+      // ---------- 2. 화면 그리기 ----------
+      function drawStage() {
+        const pose = cuts[index];
+        document.getElementById("info").textContent =
+          `총 ${cuts.length}컷 · 시작을 누르면 컷마다 카운트다운이 돌아가요. 휴대폰을 부스 안에 두고 따라 해보세요!`;
+        document.getElementById("cutNo").textContent =
+          `CUT ${index + 1} / ${cuts.length}`;
+        document.getElementById("poseBox").innerHTML = poseImage(pose);
+        document.getElementById("poseTitle").textContent = pose.title;
+        document.getElementById("poseHint").textContent =
+          `✋ ${pose.tips.hand} · 👀 ${pose.tips.eye} · 😊 ${pose.tips.face}`;
+        drawStrip();
+      }
+
+      function drawStrip() {
+        document.getElementById("strip").innerHTML =
+          cuts
+            .map((p, i) => {
+              let cls = "";
+              if (i < index || finished) cls = "done";
+              else if (i === index) cls = "now";
+              return `<a href="detail.html?id=${p.id}" class="${cls}">
+                        ${poseImage(p)}
+                        <span class="cut-title hand">${i + 1}. ${p.title}</span>
+                      </a>`;
+            })
+            .join("") + `<div class="fourcut-footer">찰칵<span>!</span></div>`;
+      }
+
+      // ---------- 3. 소리 & 번쩍 ----------
+      let audio = null;
+      function beep(freq, length) {
+        try {
+          if (!audio)
+            audio = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.frequency.value = freq;
+          gain.gain.value = 0.15;
+          osc.connect(gain);
+          gain.connect(audio.destination);
+          osc.start();
+          osc.stop(audio.currentTime + length);
+        } catch (e) {
+          // 소리가 안 나는 환경이면 그냥 넘어감
+        }
+      }
+
+      function flashOn() {
+        const flash = document.getElementById("flash");
+        flash.classList.remove("on");
+        void flash.offsetWidth;
+        flash.classList.add("on");
+      }
+
+      // ---------- 4. 타이머 ----------
+      function start() {
+        if (finished) reset();
+        if (remaining <= 0) remaining = Number(secondsEl.value);
+        countEl.textContent = remaining;
+        secondsEl.disabled = true;
+        startBtn.textContent = "⏸ 잠깐 멈춤";
+        timer = setInterval(tick, 1000);
+      }
+
+      function pause() {
+        clearInterval(timer);
+        timer = null;
+        startBtn.textContent = "▶ 계속";
+      }
+
+      function tick() {
+        remaining--;
+        if (remaining > 0) {
+          countEl.textContent = remaining;
+          if (remaining <= 3) beep(660, 0.12); // 3, 2, 1 삑
+          return;
+        }
+
+        // 0초: 찰칵!
+        clearInterval(timer);
+        timer = null;
+        countEl.textContent = "찰칵!";
+        beep(990, 0.35);
+        flashOn();
+        index++;
+
+        if (index >= cuts.length) {
+          // 모든 컷 끝
+          finished = true;
+          index = cuts.length - 1;
+          drawStrip();
+          countEl.textContent = "촬영 끝! 🎉";
+          startBtn.textContent = "▶ 한 번 더";
+          secondsEl.disabled = false;
+          return;
+        }
+
+        // 1.5초 쉬고 다음 컷
+        drawStrip();
+        waiting = true;
+        setTimeout(() => {
+          waiting = false;
+          drawStage();
+          remaining = Number(secondsEl.value);
+          countEl.textContent = remaining;
+          timer = setInterval(tick, 1000);
+        }, 1500);
+      }
+
+      function reset() {
+        if (waiting) return;
+        clearInterval(timer);
+        timer = null;
+        index = 0;
+        remaining = 0;
+        finished = false;
+        countEl.textContent = "";
+        startBtn.textContent = "▶ 시작";
+        secondsEl.disabled = false;
+        drawStage();
+      }
+
+      startBtn.addEventListener("click", () => {
+        if (waiting) return;
+        if (timer) pause();
+        else start();
+      });
+      document.getElementById("resetBtn").addEventListener("click", reset);
+      document.getElementById("shuffleBtn").addEventListener("click", () => {
+        if (waiting) return;
+        cuts = shuffle(POSES).slice(0, 4);
+        reset();
+      });
+
+      drawStage();
+    </script>
+  </body>
+</html>

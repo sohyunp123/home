@@ -1,0 +1,86 @@
+/* 첫 화면(카메라 카드) 전용 디자인 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f5f5f5;
+  font-family:
+    "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+
+.card {
+  width: 400px; /* 카드 크기: 이 숫자만 바꾸면 전체가 커지고 작아져요 */
+  max-width: 90vw;
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  padding-bottom: 40px;
+}
+
+.card img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.label {
+  display: block;
+  width: 70%;
+  margin: 32px auto 0;
+  padding: 12px 0;
+  text-align: center;
+  background: #d0cccc;
+  border: 1px solid #000;
+  font-size: 36px;
+  font-weight: bold;
+  font-family: inherit;
+  color: #000;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+/* 마우스를 올리면 셔터를 누르고 싶게 */
+.label:hover {
+  background: #f4a3a3;
+  transform: translateY(-2px);
+  box-shadow: 3px 3px 0 #000;
+}
+
+.label:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+/* 번쩍 효과: 화면 전체를 덮는 흰 판이 잠깐 나타났다 사라짐 */
+.flash {
+  position: fixed;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.flash.on {
+  animation: flash 0.4s ease-out;
+}
+
+@keyframes flash {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

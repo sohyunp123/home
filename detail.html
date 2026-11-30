@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>찰칵! - 포즈 상세</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <nav>
+        <a href="main.html" class="logo">찰칵<span>!</span></a>
+        <a href="main.html">HOME</a>
+        <a href="select.html" class="active">POSE</a>
+        <a href="guide.html">GUIDE</a>
+        <a href="booth.html">BOOTH</a>
+        <a href="bookmark.html">♥ SAVED</a>
+      </nav>
+    </header>
+
+    <main id="app"></main>
+
+    <footer>© 2026 찰칵! · 2600075 박소현 · 기초웹프로그래밍 프로젝트</footer>
+    <div class="toast" id="toast"></div>
+
+    <script src="data.js"></script>
+    <script src="common.js"></script>
+    <script>
+      const app = document.getElementById("app");
+      const pose = findPose(getParam("id"));
+
+      // 잘못된 주소로 들어왔을 때
+      if (!pose) {
+        app.innerHTML = `
+          <div class="notice">
+            <div class="big">🚧</div>
+            <h2>포즈를 찾을 수 없어요</h2>
+            <p>주소가 잘못되었거나 없는 포즈예요.</p>
+            <a href="select.html" class="btn">포즈 고르러 가기</a>
+          </div>`;
+      } else {
+        document.title = "찰칵! - " + pose.title;
+
+        app.innerHTML = `
+          <article class="detail-box">
+            <div class="detail-top">
+              ${poseImage(pose)}
+              <div>
+                <span class="tags"><span>${pose.who}</span><span>${pose.mood}</span></span>
+                <h1>${pose.title} ${pose.emoji}</h1>
+                <p>${pose.desc}</p>
+              </div>
+            </div>
+
+            <dl class="tips">
+              <dt>✋ 포즈 팁</dt>
+              <dd>${pose.tips.hand}</dd>
+            </dl>
+            <div class="tips-row">
+              <dl class="tips">
+                <dt>👀 시선처리</dt>
+                <dd>${pose.tips.eye}</dd>
+              </dl>
+              <dl class="tips">
+                <dt>🎀 추천소품</dt>
+                <dd>${pose.props.join(", ")}</dd>
+              </dl>
+            </div>
+            <dl class="tips">
+              <dt>😊 표정</dt>
+              <dd>${pose.tips.face}</dd>
+            </dl>
+
+            <button type="button" class="bm-big" id="bmBtn"></button>
+          </article>
+
+          <div class="share">
+            <button type="button" class="btn white" id="copyBtn">🔗 링크 복사</button>
+            <button type="button" class="btn white" id="qrBtn">📱 QR 코드</button>
+            <div class="qr" id="qrBox">
+              <img id="qrImg" alt="이 포즈 페이지 QR 코드" />
+              휴대폰 카메라로 찍어보세요
+            </div>
+          </div>
+
+          <div class="bottom-actions">
+            <a href="select.html" class="btn white">← 다른 포즈 고르기</a>
+            <a href="booth.html?ids=${pose.id}" class="btn">⏱ 이 포즈로 타이머 촬영</a>
+          </div>`;
+
+        // 북마크 버튼
+        const bmBtn = document.getElementById("bmBtn");
+        function drawBookmark() {
+          const saved = isBookmarked(pose.id);
+          bmBtn.classList.toggle("on", saved);
+          bmBtn.textContent = saved ? "♥ 북마크 해제" : "♡ 북마크 하기";
+        }
+        bmBtn.addEventListener("click", () => {
+          const saved = toggleBookmark(pose.id);
+          drawBookmark();
+          showToast(saved ? "북마크에 저장했어요 ♥" : "북마크를 해제했어요");
+        });
+        drawBookmark();
+
+        // 공유 링크 복사
+        document.getElementById("copyBtn").addEventListener("click", () => {
+          const url = location.href;
+          if (navigator.clipboard) {
+            navigator.clipboard
+              .writeText(url)
+              .then(() => showToast("링크를 복사했어요!"))
+              .catch(() => prompt("아래 링크를 복사하세요", url));
+          } else {
+            prompt("아래 링크를 복사하세요", url);
+          }
+        });
+
+        // QR 코드 보이기 / 숨기기
+        document.getElementById("qrBtn").addEventListener("click", () => {
+          const box = document.getElementById("qrBox");
+          document.getElementById("qrImg").src =
+            "https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=" +
+            encodeURIComponent(location.href);
+          box.classList.toggle("show");
+        });
+      }
+
+      // 아래쪽에 잠깐 뜨는 안내 문구
+      function showToast(text) {
+        const toast = document.getElementById("toast");
+        toast.textContent = text;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 1500);
+      }
+    </script>
+  </body>
+</html>

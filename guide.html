@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>찰칵! - 포즈 가이드</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <nav>
+        <a href="main.html" class="logo">찰칵<span>!</span></a>
+        <a href="main.html">HOME</a>
+        <a href="select.html">POSE</a>
+        <a href="guide.html" class="active">GUIDE</a>
+        <a href="booth.html">BOOTH</a>
+        <a href="bookmark.html">♥ SAVED</a>
+      </nav>
+    </header>
+
+    <main>
+      <h1 class="page-title">📖 포즈 가이드</h1>
+
+      <h2>누구랑 찍나요?</h2>
+      <dl class="guide-list">
+        <dt><span>🙋 혼자</span></dt>
+        <dd>얼굴과 손을 활용한 포즈. 표정이 가장 중요해요.</dd>
+        <dt><span>💑 커플</span></dt>
+        <dd>서로 바라보거나 맞닿는 포즈로 분위기를 살려요.</dd>
+        <dt><span>👯 우정</span></dt>
+        <dd>다 같이 맞추는 동작으로 재미있게 찍어요.</dd>
+        <dt><span>👨‍👩‍👧 가족</span></dt>
+        <dd>앞뒤 줄을 나눠 모두 잘 보이게 찍어요.</dd>
+      </dl>
+
+      <h2>어떤 분위기로 찍나요?</h2>
+      <!-- 분위기 설명은 data.js의 MOODS에서 가져와 채움 -->
+      <dl class="guide-list" id="moodList"></dl>
+
+      <h2>근처 셀프 사진관 찾기</h2>
+      <!-- 링크의 target과 iframe의 name을 연결: 누르면 아래 지도만 바뀜 -->
+      <div class="chips brand-chips" id="brands">
+        <a
+          class="chip on"
+          target="mapframe"
+          href="https://maps.google.com/maps?q=%EC%85%80%ED%94%84%EC%82%AC%EC%A7%84%EA%B4%80&hl=ko&z=7&output=embed"
+          >전체</a
+        >
+        <a
+          class="chip"
+          target="mapframe"
+          href="https://maps.google.com/maps?q=%EC%9D%B8%EC%83%9D%EB%84%A4%EC%BB%B7&hl=ko&z=7&output=embed"
+          >인생네컷</a
+        >
+        <a
+          class="chip"
+          target="mapframe"
+          href="https://maps.google.com/maps?q=%ED%8F%AC%ED%86%A0%EC%9D%B4%EC%A6%98&hl=ko&z=7&output=embed"
+          >포토이즘</a
+        >
+        <a
+          class="chip"
+          target="mapframe"
+          href="https://maps.google.com/maps?q=%ED%8F%AC%ED%86%A0%EA%B7%B8%EB%A0%88%EC%9D%B4&hl=ko&z=7&output=embed"
+          >포토그레이</a
+        >
+        <a
+          class="chip"
+          target="mapframe"
+          href="https://maps.google.com/maps?q=%ED%8F%AC%ED%86%A0%EC%8B%9C%EA%B7%B8%EB%8B%88%EC%B2%98&hl=ko&z=7&output=embed"
+          >포토시그니처</a
+        >
+      </div>
+
+      <iframe
+        name="mapframe"
+        class="map"
+        title="셀프 사진관 지도"
+        src="https://maps.google.com/maps?q=%EC%85%80%ED%94%84%EC%82%AC%EC%A7%84%EA%B4%80&hl=ko&z=7&output=embed"
+        loading="lazy"
+      ></iframe>
+      <p class="sub" style="margin-top: 8px">
+        지도 왼쪽 위 <b>‘지도에서 열기’</b>를 누르면 구글 지도에서 크게 볼 수
+        있어요.
+      </p>
+    </main>
+
+    <footer>© 2026 찰칵! · 2600075 박소현 · 기초웹프로그래밍 프로젝트</footer>
+
+    <script src="data.js"></script>
+    <script>
+      // 분위기 설명 채우기
+      document.getElementById("moodList").innerHTML = Object.keys(MOODS)
+        .map(
+          (name) => `
+          <dt><span>${MOODS[name].emoji} ${name}</span></dt>
+          <dd>${MOODS[name].desc}<small>추천 소품: ${MOODS[name].props}</small></dd>`,
+        )
+        .join("");
+
+      // 누른 브랜드 칩만 색 바꾸기
+      const brandLinks = document.querySelectorAll("#brands a");
+      brandLinks.forEach((link) => {
+        link.addEventListener("click", () => {
+          brandLinks.forEach((l) => l.classList.remove("on"));
+          link.classList.add("on");
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>찰칵! - 추천 결과</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <nav>
+        <a href="main.html" class="logo">찰칵<span>!</span></a>
+        <a href="main.html">HOME</a>
+        <a href="select.html" class="active">POSE</a>
+        <a href="guide.html">GUIDE</a>
+        <a href="booth.html">BOOTH</a>
+        <a href="bookmark.html">♥ SAVED</a>
+      </nav>
+    </header>
+
+    <main id="app"></main>
+
+    <footer>© 2026 찰칵! · 2600075 박소현 · 기초웹프로그래밍 프로젝트</footer>
+
+    <script src="data.js"></script>
+    <script src="common.js"></script>
+    <script>
+      const app = document.getElementById("app");
+
+      // 1. 주소에서 고른 값 읽기
+      const who = getParam("who");
+      const mood = getParam("mood");
+
+      // 2. 예외 처리 (조건을 안 골랐을 때 / 잘못된 값일 때)
+      if (!who || !mood) {
+        app.innerHTML = `
+          <div class="notice">
+            <div class="big">🤔</div>
+            <h2>아직 조건을 고르지 않았어요</h2>
+            <p>누구랑, 어떤 분위기로 찍을지 먼저 골라주세요.</p>
+            <a href="select.html" class="btn">조건 고르러 가기</a>
+          </div>`;
+      } else if (!WHO[who] || !MOODS[mood]) {
+        app.innerHTML = `
+          <div class="notice">
+            <div class="big">🚧</div>
+            <h2>잘못된 주소예요</h2>
+            <p>없는 조건이에요. 다시 골라주세요.</p>
+            <a href="select.html" class="btn">다시 고르기</a>
+          </div>`;
+      } else {
+        // 3. 조건에 맞는 포즈 걸러내기
+        const list = POSES.filter((p) => p.who === who && p.mood === mood);
+        showResult(list);
+      }
+
+      function showResult(list) {
+        if (list.length === 0) {
+          app.innerHTML = `
+            <div class="notice">
+              <div class="big">📭</div>
+              <h2>아직 이 조합의 포즈가 없어요</h2>
+              <p>다른 분위기를 골라보거나 랜덤 포즈를 뽑아보세요.</p>
+              <a href="select.html" class="btn">다시 고르기</a>
+            </div>`;
+          return;
+        }
+
+        app.innerHTML = `
+          <section class="result-head">
+            <h1 class="hand"><span class="mark">💡 매칭 완료!</span></h1>
+            <p><b>${who} · ${mood}</b> 포즈 <b>${list.length}개</b>를 찾았어요.<br />마음에 드는 포즈를 골라보세요!</p>
+          </section>
+
+          <section class="prop-note">
+            <span class="mark soft hand">${MOODS[mood].emoji} 이 컨셉에 맞는 추천 소품</span>
+            <p>${MOODS[mood].props}</p>
+          </section>
+
+          <section class="card-grid">
+            ${list.map(poseCard).join("")}
+          </section>
+
+          <section class="fourcut-section">
+            <h2>📸 네컷 세트 추천</h2>
+            <p class="sub" style="margin-bottom:20px">부스에서 이 순서대로 찍으면 한 장이 완성돼요.</p>
+            <div class="fourcut-wrap">
+              <div class="fourcut" id="fourcut"></div>
+              <div class="fourcut-side">
+                <b>촬영 순서</b>
+                <ol id="fourcutList"></ol>
+                <div class="btn-row">
+                  <button type="button" class="btn white" id="reSet">🔁 다른 세트</button>
+                  <a href="#" class="btn" id="toBooth">⏱ 이 세트로 부스 모드</a>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="bottom-actions">
+            <a href="select.html" class="btn white">← 다시 고르기</a>
+          </div>`;
+
+        connectMiniBookmarks();
+        drawFourCut();
+        document.getElementById("reSet").addEventListener("click", drawFourCut);
+      }
+
+      // 네컷 세트 그리기
+      function drawFourCut() {
+        const set = makeFourCut(who, mood);
+        document.getElementById("fourcut").innerHTML =
+          set
+            .map(
+              (p) => `
+              <a href="detail.html?id=${p.id}">
+                ${poseImage(p)}
+                <span class="cut-title hand">${p.title}</span>
+              </a>`,
+            )
+            .join("") + `<div class="fourcut-footer">찰칵<span>!</span></div>`;
+
+        document.getElementById("fourcutList").innerHTML = set
+          .map(
+            (p) => `<li>${p.title} <small class="sub">(${p.mood})</small></li>`,
+          )
+          .join("");
+
+        document.getElementById("toBooth").href =
+          "booth.html?ids=" + set.map((p) => p.id).join(",");
+      }
+    </script>
+  </body>
+</html>
