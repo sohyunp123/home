@@ -90,8 +90,9 @@
         if (error) {
           msg.textContent = "가입 실패: " + error.message;
         } else if (data.session) {
-          msg.textContent = "가입 완료! 로그인됐어요.";
           show(data.user);
+          await syncBookmarks(true);
+          msg.textContent = "가입 완료! 로그인됐어요.";
         } else {
           msg.textContent = "가입 완료! 이메일 인증 후 로그인하세요.";
         }
@@ -103,13 +104,18 @@
         if (error) {
           msg.textContent = "로그인 실패: " + error.message;
         } else {
-          msg.textContent = "";
+          msg.textContent = "북마크 불러오는 중...";
           show(data.user);
+          // 이 브라우저 북마크 + 계정 북마크 합치기
+          await syncBookmarks(true);
+          msg.textContent = "로그인 완료! 저장한 포즈는 ♥ SAVED에서 볼 수 있어요.";
         }
       });
 
       document.getElementById("logoutBtn").addEventListener("click", async () => {
         await sb.auth.signOut();
+        // 다음 사람이 내 북마크를 못 보게 이 브라우저의 북마크 지우기 (계정에는 남아 있음)
+        localStorage.removeItem(BOOKMARK_KEY);
         msg.textContent = "로그아웃했어요.";
         show(null);
       });
