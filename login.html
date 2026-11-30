@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>찰칵! - 로그인</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav>
+        <a href="main.html" class="logo">찰칵<span>!</span></a>
+        <a href="main.html">HOME</a>
+        <a href="select.html">POSE</a>
+        <a href="guide.html">GUIDE</a>
+        <a href="booth.html">BOOTH</a>
+        <a href="bookmark.html">♥ SAVED</a>
+        <a href="login.html" class="active">LOGIN</a>
+      </nav>
+    </header>
+
+    <main style="max-width: 420px">
+      <h1 class="page-title">🔑 로그인 / 회원가입</h1>
+
+      <div id="loggedOut">
+        <p class="sub" style="margin-bottom: 16px">
+          이메일과 비밀번호(6자 이상)를 입력하세요.
+        </p>
+        <input
+          id="email"
+          type="email"
+          placeholder="이메일"
+          style="width:100%;padding:10px;margin-bottom:10px;border:1.5px solid #1a1a1a;font-size:16px"
+        />
+        <input
+          id="password"
+          type="password"
+          placeholder="비밀번호 (6자 이상)"
+          style="width:100%;padding:10px;margin-bottom:16px;border:1.5px solid #1a1a1a;font-size:16px"
+        />
+        <div class="btn-row">
+          <button type="button" class="btn" id="loginBtn">로그인</button>
+          <button type="button" class="btn white" id="signupBtn">회원가입</button>
+        </div>
+      </div>
+
+      <div id="loggedIn" style="display: none">
+        <div class="notice">
+          <div class="big">🙌</div>
+          <h2 id="welcome"></h2>
+          <p>로그인된 상태예요.</p>
+          <button type="button" class="btn white" id="logoutBtn">로그아웃</button>
+        </div>
+      </div>
+
+      <p id="msg" class="sub" style="margin-top: 16px"></p>
+    </main>
+
+    <footer>© 2026 찰칵! · 2600075 박소현 · 기초웹프로그래밍 프로젝트</footer>
+
+    <script src="data.js"></script>
+    <script src="common.js"></script>
+    <script>
+      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      const msg = document.getElementById("msg");
+
+      function show(user) {
+        document.getElementById("loggedOut").style.display = user ? "none" : "block";
+        document.getElementById("loggedIn").style.display = user ? "block" : "none";
+        if (user) {
+          document.getElementById("welcome").textContent = user.email + " 님 환영해요!";
+        }
+      }
+
+      function getInput() {
+        return {
+          email: document.getElementById("email").value.trim(),
+          password: document.getElementById("password").value,
+        };
+      }
+
+      document.getElementById("signupBtn").addEventListener("click", async () => {
+        const { email, password } = getInput();
+        if (!email || password.length < 6) {
+          msg.textContent = "이메일과 6자 이상 비밀번호를 입력하세요.";
+          return;
+        }
+        const { data, error } = await sb.auth.signUp({ email, password });
+        if (error) {
+          msg.textContent = "가입 실패: " + error.message;
+        } else if (data.session) {
+          msg.textContent = "가입 완료! 로그인됐어요.";
+          show(data.user);
+        } else {
+          msg.textContent = "가입 완료! 이메일 인증 후 로그인하세요.";
+        }
+      });
+
+      document.getElementById("loginBtn").addEventListener("click", async () => {
+        const { email, password } = getInput();
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          msg.textContent = "로그인 실패: " + error.message;
+        } else {
+          msg.textContent = "";
+          show(data.user);
+        }
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        await sb.auth.signOut();
+        msg.textContent = "로그아웃했어요.";
+        show(null);
+      });
+
+      sb.auth.getSession().then(({ data }) => {
+        show(data.session ? data.session.user : null);
+      });
+    </script>
+  </body>
+</html>
