@@ -38,7 +38,13 @@ function isBookmarked(id) {
 }
 
 // 저장되어 있으면 해제, 없으면 저장. 결과(저장됐는지)를 돌려줌
+// 로그인 안 했으면 저장하지 않고 로그인 페이지로 보냄 (로그인 후 이 페이지로 돌아옴)
 function toggleBookmark(id) {
+  if (!isLoggedIn()) {
+    alert("북마크는 로그인 후에 할 수 있어요. 로그인 페이지로 이동할게요.");
+    location.href = "login.html?back=" + encodeURIComponent(location.href);
+    return isBookmarked(id);
+  }
   let list = getBookmarks();
   if (list.includes(id)) {
     list = list.filter((x) => x !== id);
@@ -161,6 +167,12 @@ async function getTopPoses(limit) {
 // 로그인하면 supabase-js가 브라우저에 로그인 정보(세션)를 저장해 둠. 그걸 꺼내 씀
 const SESSION_KEY = "sb-ppeikkmbebsccezxsqjj-auth-token";
 
+// 로그인했는지 바로 확인 (로그인 정보가 브라우저에 있으면 true)
+function isLoggedIn() {
+  const s = readSession();
+  return !!(s && s.access_token);
+}
+
 function readSession() {
   try {
     return JSON.parse(localStorage.getItem(SESSION_KEY));
@@ -264,6 +276,14 @@ async function syncBookmarks(merge) {
 
 // 페이지를 열 때마다 계정 북마크를 가져오고, 바뀐 게 있으면 한 번 새로고침
 document.addEventListener("DOMContentLoaded", () => {
+  // 로그인 안 했으면 이 브라우저에 남아 있던 북마크는 지움
+  if (!isLoggedIn()) {
+    if (getBookmarks().length > 0) {
+      localStorage.removeItem(BOOKMARK_KEY);
+      location.reload();
+    }
+    return;
+  }
   syncBookmarks(false).then((changed) => {
     if (changed) location.reload();
   });
