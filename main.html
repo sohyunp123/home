@@ -31,6 +31,13 @@
           </button>
         </div>
       </section>
+
+      <section class="top-section" style="margin-top: 40px">
+        <h2>🔥 인기 포즈 TOP 5</h2>
+        <div class="card-grid" id="topList">
+          <p class="sub">불러오는 중...</p>
+        </div>
+      </section>
     </main>
 
     <footer>
@@ -44,6 +51,33 @@
       document.getElementById("random-btn").addEventListener("click", () => {
         const pose = randomPose();
         location.href = "detail.html?id=" + pose.id;
+      });
+
+      // 인기 포즈 TOP 5 보여주기
+      getTopPoses(5).then((rows) => {
+        const box = document.getElementById("topList");
+        const items = (Array.isArray(rows) ? rows : [])
+          .map((r) => ({ pose: findPose(r.pose_id), count: r.count }))
+          .filter((x) => x.pose);
+
+        if (items.length === 0) {
+          box.innerHTML =
+            '<p class="sub">아직 북마크된 포즈가 없어요. 첫 번째로 저장해 보세요!</p>';
+          return;
+        }
+
+        box.innerHTML = items
+          .map(
+            (x, i) => `
+            <article class="pose-card">
+              <a href="detail.html?id=${x.pose.id}" class="pose-card-link">
+                ${poseImage(x.pose)}
+                <strong class="hand">${i + 1}위 ${x.pose.title}</strong>
+                <small>♥ ${x.count}명이 저장했어요</small>
+              </a>
+            </article>`,
+          )
+          .join("");
       });
     </script>
   </body>
