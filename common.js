@@ -47,6 +47,7 @@ function toggleBookmark(id) {
   }
   localStorage.setItem(BOOKMARK_KEY, JSON.stringify(list));
   changeCount(id, list.includes(id) ? 1 : -1);
+  saveBookmarkToAccount(id, list.includes(id)); // 로그인했으면 계정에도 저장
   return list.includes(id);
 }
 
@@ -155,6 +156,118 @@ async function getTopPoses(limit) {
     return [];
   }
 }
+
+// ---------- 계정 북마크 (로그인했을 때만 Supabase에 저장) ----------
+// 로그인하면 supabase-js가 브라우저에 로그인 정보(세션)를 저장해 둠. 그걸 꺼내 씀
+const SESSION_KEY = "sb-ppeikkmbebsccezxsqjj-auth-token";
+
+function readSession() {
+  try {
+    return JSON.parse(localStorage.getItem(SESSION_KEY));
+  } catch (e) {
+    return null;
+  }
+}
+
+// 로그인 정보 가져오기 (만료됐으면 새로 받아옴). 로그인 안 했으면 null
+async function getLoginSession() {
+  const s = readSession();
+  if (!s || !s.access_token) return null;
+  const now = Math.floor(Date.now() / 1000);
+  if (s.expires_at && s.expires_at - 60 > now) return s;
+  // login.html에서는 supabase-js가 알아서 갱신하므로 여기선 건너뜀
+  if (window.supabase) return s;
+  try {
+    const res = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: s.refresh_token }),
+    });
+    if (!res.ok) return null;
+    const fresh = await res.json();
+    if (!fresh.expires_at) fresh.expires_at = now + (fresh.expires_in || 3600);
+    localStorage.setItem(SESSION_KEY, JSON.stringify(fresh));
+    return fresh;
+  } catch (e) {
+    return null;
+  }
+}
+
+function userHeaders(session) {
+  return {
+    apikey: SUPABASE_KEY,
+    Authorization: "Bearer " + session.access_token,
+    "Content-Type": "application/json",
+  };
+}
+
+// 북마크 하나를 계정에 저장(saved=true) 또는 삭제(saved=false)
+async function saveBookmarkToAccount(id, saved) {
+  const session = await getLoginSession();
+  if (!session) return;
+  try {
+    if (saved) {
+      await fetch(SUPABASE_URL + "/rest/v1/bookmarks", {
+        method: "POST",
+        headers: { ...userHeaders(session), Prefer: "resolution=ignore-duplicates" },
+        body: JSON.stringify({ pose_id: id }),
+      });
+    } else {
+      await fetch(SUPABASE_URL + "/rest/v1/bookmarks?pose_id=eq." + id, {
+        method: "DELETE",
+        headers: userHeaders(session),
+      });
+    }
+  } catch (e) {
+    console.error("계정 북마크 저장 실패:", e);
+  }
+}
+
+// 계정에 저장된 북마크를 이 브라우저로 가져오기
+// merge=true: 로그인 직전에 이 브라우저에서 저장한 것도 계정에 올림 (로그인할 때만 사용)
+// 목록이 바뀌었으면 true를 돌려줌
+async function syncBookmarks(merge) {
+  const session = await getLoginSession();
+  if (!session) return false;
+  try {
+    const res = await fetch(SUPABASE_URL + "/rest/v1/bookmarks?select=pose_id", {
+      headers: userHeaders(session),
+    });
+    const rows = await res.json();
+    if (!Array.isArray(rows)) {
+      console.error("계정 북마크 불러오기 실패:", rows);
+      return false;
+    }
+    const before = getBookmarks();
+    let list = rows.map((r) => r.pose_id);
+
+    if (merge) {
+      const onlyHere = before.filter((id) => !list.includes(id));
+      if (onlyHere.length > 0) {
+        await fetch(SUPABASE_URL + "/rest/v1/bookmarks", {
+          method: "POST",
+          headers: { ...userHeaders(session), Prefer: "resolution=ignore-duplicates" },
+          body: JSON.stringify(onlyHere.map((id) => ({ pose_id: id }))),
+        });
+        list = list.concat(onlyHere);
+      }
+    }
+
+    localStorage.setItem(BOOKMARK_KEY, JSON.stringify(list));
+    const same = before.length === list.length && before.every((id) => list.includes(id));
+    return !same;
+  } catch (e) {
+    console.error("계정 북마크 불러오기 에러:", e);
+    return false;
+  }
+}
+
+// 페이지를 열 때마다 계정 북마크를 가져오고, 바뀐 게 있으면 한 번 새로고침
+document.addEventListener("DOMContentLoaded", () => {
+  syncBookmarks(false).then((changed) => {
+    if (changed) location.reload();
+  });
+});
 
 // ---------- 메뉴에 LOGIN 링크 자동 추가 ----------
 // 모든 페이지의 메뉴 맨 끝에 LOGIN을 붙임 (이미 있으면 건너뜀)
