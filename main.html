@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>찰칵 - 인생네컷 포즈 추천</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="footer.css" />
   </head>
   <body>
     <header class="site-header">
@@ -38,14 +39,21 @@
           <p class="sub">불러오는 중...</p>
         </div>
       </section>
-      <link rel="stylesheet" href="footer.css">
-<script src="footer.js"></script>
     </main>
 
+    <!-- 하단 푸터: footer.html 내용을 여기에 불러옴 -->
+    <div id="footer"></div>
 
     <script src="data.js"></script>
     <script src="common.js"></script>
     <script>
+      // 푸터 불러오기
+      fetch("footer.html")
+        .then((res) => res.text())
+        .then((html) => {
+          document.getElementById("footer").innerHTML = html;
+        });
+
       // 랜덤 포즈 뽑아서 상세 페이지로 이동 (바로 전에 나온 포즈는 제외)
       document.getElementById("random-btn").addEventListener("click", () => {
         const pose = randomPose();
