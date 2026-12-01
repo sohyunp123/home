@@ -52,7 +52,6 @@ function toggleBookmark(id) {
     list.push(id);
   }
   localStorage.setItem(BOOKMARK_KEY, JSON.stringify(list));
-  changeCount(id, list.includes(id) ? 1 : -1);
   saveBookmarkToAccount(id, list.includes(id)); // 로그인했으면 계정에도 저장
   return list.includes(id);
 }
@@ -128,25 +127,15 @@ const SB_HEADERS = {
   "Content-Type": "application/json",
 };
 
-// 북마크 +1 / -1 기록
-async function changeCount(id, delta) {
-  try {
-    await fetch(SUPABASE_URL + "/rest/v1/rpc/change_count", {
-      method: "POST",
-      headers: SB_HEADERS,
-      body: JSON.stringify({ p_id: id, p_delta: delta }),
-    });
-  } catch (e) {
-    // 인터넷이 안 되어도 북마크 자체는 동작하게 그냥 넘어감
-  }
-}
-
 // 인기 포즈 불러오기 (많이 저장된 순)
-// 필터/정렬은 불러온 뒤 자바스크립트로 처리해서 주소를 단순하게 유지
+// Supabase의 get_top_poses 함수가 bookmarks 표를 직접 세서 돌려줌
+// → 숫자를 따로 올리고 내리는 기능이 없어서, 계정 하나당 포즈 하나에 1표만 들어감
 async function getTopPoses(limit) {
   try {
-    const res = await fetch(SUPABASE_URL + "/rest/v1/pose_stats?select=*", {
+    const res = await fetch(SUPABASE_URL + "/rest/v1/rpc/get_top_poses", {
+      method: "POST",
       headers: SB_HEADERS,
+      body: JSON.stringify({ lim: limit }),
     });
     const rows = await res.json();
     if (!Array.isArray(rows)) {
